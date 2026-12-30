@@ -1,25 +1,29 @@
 # GTFO release bot
 
-Posts every new GTFO mod release from Thunderstore to a Discord channel. The cards look like the ones from Thunderstore's own webhook, and no category is excluded: mods tagged "AI Generated" are posted too, with the tag visible in Categories.
+Постит в канал Discord каждый новый релиз мода GTFO с Thunderstore. Карточки такие же, как у вебхука самого Thunderstore. Категории не фильтруются: моды с тегом AI Generated тоже попадают в канал, тег виден в карточке.
 
-It is not a bot account. It only uses a channel webhook, so it cannot read messages, see members or ping anyone.
+Работает на [Google Apps Script](https://script.google.com): бесплатно, компьютер держать включённым не нужно. Проверка каждые 5 минут.
 
-## For server admins
+## Админам сервера
 
-1. Channel settings → Integrations → Webhooks → New Webhook. Choose its name and picture.
-2. Copy the webhook URL and send it privately to whoever runs this repository. Anyone who has the URL can post in that channel, so don't publish it.
+Это не бот-аккаунт, а вебхук одного канала. Он не читает сообщения, не видит участников и никого не пингует.
 
-To stop the bot, delete the webhook.
+1. Настройки канала → Интеграции → Вебхуки → Новый вебхук. Имя и картинку выбираете сами.
+2. Скопируйте ссылку вебхука и отправьте её в личку тому, кто запускает бота. Публиковать её нельзя: с этой ссылкой любой сможет писать в канал.
 
-## For the repository owner
+Чтобы отключить бота, удалите вебхук.
 
-1. Settings → Secrets and variables → Actions → New repository secret. Name: `DISCORD_WEBHOOK_URL`, value: the webhook URL.
-2. Actions → Post GTFO releases → Run workflow. The first run posts nothing: it remembers the mods that already exist. Later releases are posted.
+## Запуск
 
-## Notes
+1. Откройте [script.google.com](https://script.google.com) → **Новый проект**. Удалите всё из редактора, вставьте содержимое [Code.gs](Code.gs) и сохраните.
+2. Шестерёнка **Настройки проекта** → **Свойства скрипта** → добавьте свойство `DISCORD_WEBHOOK_URL`, значение: ссылка вебхука.
+3. Вернитесь в редактор, выберите вверху функцию `setup` и нажмите **Выполнить**. Google попросит разрешения для скрипта. На экране «Google не проверял это приложение» нажмите **Дополнительные настройки** → **Перейти**: это ваш собственный скрипт.
+4. По желанию выполните `testPost`: в канал придёт карточка последнего релиза.
 
-- Checks every 10 minutes. GitHub can delay scheduled runs when it is busy.
-- Free in a public repository. In a private one, runs use up the account's monthly Actions minutes, so change the schedule to every 30 minutes.
-- `state.json` holds the last posted version of each mod. The bot commits it itself; don't delete it.
-- NSFW mods are skipped, which is also the default of Thunderstore's own webhook. Set `POST_NSFW: "1"` in the workflow's `env` to include them.
-- `python bot.py --preview 3` prints the cards of the three newest releases without sending anything.
+После `setup` старые моды в канал не попадут, бот начнёт со следующего релиза. Функция `stop` выключает бота.
+
+## Что важно знать
+
+- Если за 5 минут у мода вышло несколько версий, придёт карточка только последней.
+- Моды с пометкой NSFW и устаревшие (deprecated) не постятся.
+- Если Thunderstore или Discord не отвечает, бот повторит при следующей проверке.
